@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / npm
+node_modules/
+dist/
+build/
+
+# Environment secrets - NE JAMAIS pousser ça
+.env
+backend/.env
+
+# Models (souvent trop lourds pour GitHub, >100MB)
+models/*.pt
+
+# Prisma CLI auto-generated skill docs (pas notre code)
+backend/.agents/
+backend/.claude/
+backend/.windsurf/
+backend/skills-lock.json
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model VisionReading {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  machineId   String   @default("machine-01")
+  lightColor  String?
+  lightScore  Int
+  gaugeValue  Float?
+  gaugeScore  Float
+  fusedScore  Float
+  status      String
+  createdAt   DateTime @default(now())
+}

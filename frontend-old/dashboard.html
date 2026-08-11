@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>TCodex — AI Industrial Vision System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  :root {
+    --bg: #F6F5F9;
+    --panel: #FFFFFF;
+    --panel-2: #FBFAFD;
+    --border: #E5E1EE;
+    --text: #201A2B;
+    --muted: #756E85;
+    --steel: #7C3AED;
+    --steel-dark: #4C2A85;
+    --green: #2E9E63;
+    --amber: #B4820F;
+    --red: #C0392B;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  #root { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ---- Top nav ---- */
+  nav.topnav {
+    background: linear-gradient(120deg, var(--steel-dark), #6B2FA8);
+    color: #fff;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 56px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 14px; }
+  .nav-logo {
+    width: 30px; height: 30px; border-radius: 7px;
+    background: linear-gradient(135deg, #C79EF5, #7C3AED);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 13px;
+  }
+  .nav-title { font-size: 14.5px; font-weight: 600; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    background: transparent; border: none; color: rgba(255,255,255,0.65);
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 13.5px; font-weight: 500;
+    padding: 8px 14px; border-radius: 6px; cursor: pointer;
+  }
+  .nav-tab:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-tab.active { background: rgba(255,255,255,0.15); color: #fff; }
+
+  .nav-right { display: flex; align-items: center; gap: 14px; padding: 10px 0; }
+  .conn { display: flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.75); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+  .dot.live { background: #4CD98A; }
+  .dot.down { background: #E06A5A; }
+  .clock { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: rgba(255,255,255,0.6); }
+
+  .shell {
+    flex: 1;
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 24px 24px;
+  }
+
+  .page-title { font-size: 19px; font-weight: 600; margin: 0 0 4px; }
+  .page-sub { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+
+  /* ---- Stat cards ---- */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 760px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .stat-label { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .stat-value { font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 600; margin-top: 4px; }
+
+  .grid-top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: stretch; }
+  @media (max-width: 760px) { .grid-top { grid-template-columns: 1fr; } }
+
+  .video-panel { background: #10151A; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .video-panel img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; background: #10151A; }
+  .video-caption { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #9AA6AF; padding: 10px 14px; border-top: 1px solid #232B31; }
+
+  .hero { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--border); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .dial-wrap { width: 190px; }
+  .dial-label { text-align: center; margin-top: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .needle { transform-origin: 95px 93px; transition: transform 0.6s cubic-bezier(.4,0,.2,1); }
+  .readout-score { font-family: 'IBM Plex Mono', monospace; font-size: 42px; font-weight: 600; line-height: 1; }
+  .readout-caption { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); }
+
+  .badge { display: inline-block; margin-top: 6px; padding: 5px 14px; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; border: 1px solid transparent; }
+  .badge-NORMAL   { background: rgba(46,158,99,0.08);  color: var(--green); border-color: rgba(46,158,99,0.3); }
+  .badge-WARNING  { background: rgba(180,130,15,0.08); color: var(--amber); border-color: rgba(180,130,15,0.3); }
+  .badge-CRITICAL { background: rgba(192,57,43,0.08);  color: var(--red);   border-color: rgba(192,57,43,0.3); }
+  .badge-WAITING  { background: rgba(107,117,128,0.08); color: var(--muted); border-color: var(--border); }
+
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 600px) { .panels { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--steel); margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--border); }
+  .row:first-of-type { border-top: none; }
+  .row .k { font-size: 13px; color: var(--muted); }
+  .row .v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; }
+
+  .history { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-top: 16px; }
+  .history-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--steel); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .refresh-btn { background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 4px 10px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--steel); cursor: pointer; }
+  .refresh-btn:hover { background: #EEF2F5; }
+  table { width: 100%; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .status-pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+
+  .about-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 22px 24px; line-height: 1.6; font-size: 14px; }
+  .about-card h3 { margin-top: 0; font-size: 15px; }
+  .tech-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tech-pill { background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--steel); }
+
+  footer.site { border-top: 1px solid var(--border); padding: 18px 24px 26px; max-width: 932px; width: 100%; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); }
+  footer.site .brand { color: var(--steel); font-weight: 500; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const STATUS_API_URL = "http://127.0.0.1:8000/status";
+const VIDEO_FEED_URL = "http://127.0.0.1:8000/video_feed";
+const HISTORY_API_URL = "http://localhost:3000/readings?limit=8";
+const HISTORY_FULL_URL = "http://localhost:3000/readings?limit=50";
+
+const STATUS_LABEL = { NORMAL: "NORMAL", WARNING: "SURVEILLANCE", CRITICAL: "CRITIQUE" };
+
+function useClock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+function Dial({ score }) {
+  const angle = (score / 100) * 180 - 90;
+  return (
+    <div className="dial-wrap">
+      <svg viewBox="0 0 190 105" width="190" height="105">
+        <path d="M 11 93 A 84 84 0 0 1 69 17" fill="none" stroke="var(--green)" strokeWidth="11" strokeLinecap="round" />
+        <path d="M 69 17 A 84 84 0 0 1 121 17" fill="none" stroke="var(--amber)" strokeWidth="11" strokeLinecap="round" />
+        <path d="M 121 17 A 84 84 0 0 1 179 93" fill="none" stroke="var(--red)" strokeWidth="11" strokeLinecap="round" />
+        <g className="needle" style={{ transform: `rotate(${angle}deg)` }}>
+          <line x1="95" y1="93" x2="95" y2="20" stroke="var(--text)" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="95" cy="93" r="5.5" fill="var(--text)" />
+        </g>
+      </svg>
+      <div className="dial-label">Score fusionné</div>
+    </div>
+  );
+}
+
+function StatsRow({ data, history, apiConnected, backendConnected }) {
+  const criticalCount = history.filter(r => r.status === "CRITICAL").length;
+  const lastReading = history[0];
+  return (
+    <div className="stats-row">
+      <div className="stat-card">
+        <div className="stat-label">Lectures enregistrées</div>
+        <div className="stat-value">{history.length}</div>
+      </div>
+      <div className="stat-card">
+        <div className="stat-label">Alertes critiques</div>
+        <div className="stat-value" style={{color: criticalCount > 0 ? "var(--red)" : "var(--text)"}}>{criticalCount}</div>
+      </div>
+      <div className="stat-card">
+        <div className="stat-label">Pipeline vision</div>
+        <div className="stat-value" style={{fontSize: "15px", color: apiConnected ? "var(--green)" : "var(--red)"}}>
+          {apiConnected ? "En ligne" : "Hors ligne"}
+        </div>
+      </div>
+      <div className="stat-card">
+        <div className="stat-label">Backend / MongoDB</div>
+        <div className="stat-value" style={{fontSize: "15px", color: backendConnected ? "var(--green)" : "var(--red)"}}>
+          {backendConnected ? "En ligne" : "Hors ligne"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LiveView({ data, connected, history }) {
+  const [videoKey, setVideoKey] = useState(0);
+  const score = data ? data.fused_score : 0;
+  const status = data ? data.status : "WAITING";
+  const badgeClass = "badge badge-" + status;
+  const badgeText = data ? (STATUS_LABEL[status] || status) : "EN ATTENTE";
+
+  return (
+    <React.Fragment>
+      <div className="grid-top">
+        <div className="video-panel">
+          <img
+            src={VIDEO_FEED_URL + "?t=" + videoKey}
+            onError={() => setTimeout(() => setVideoKey(k => k + 1), 2000)}
+            alt="Flux camera en direct"
+          />
+          <div className="video-caption">Caméra en direct — /video_feed</div>
+        </div>
+
+        <div className="hero">
+          <Dial score={score} />
+          <div className="readout-score">{data ? score.toFixed(1) : "—"}</div>
+          <div className="readout-caption">priorité fusionnée / 100</div>
+          <div className={badgeClass}>{badgeText}</div>
+        </div>
+      </div>
+
+      <div className="panels">
+        <div className="panel">
+          <div className="panel-title">Stack light</div>
+          <div className="row"><span className="k">Couleur détectée</span><span className="v">{data && data.light_color ? data.light_color : "—"}</span></div>
+          <div className="row"><span className="k">Score</span><span className="v">{data ? data.light_score : "—"}</span></div>
+        </div>
+        <div className="panel">
+          <div className="panel-title">Cadran (gauge)</div>
+          <div className="row"><span className="k">Valeur lue</span><span className="v">{data && data.gauge_value !== null && data ? Number(data.gauge_value).toFixed(1) : "jamais lue"}</span></div>
+          <div className="row"><span className="k">Score</span><span className="v">{data ? data.gauge_score : "—"}</span></div>
+        </div>
+      </div>
+
+      <div className="history">
+        <div className="history-title"><span>Historique récent</span><span>{history.length} lecture(s)</span></div>
+        <HistoryTable rows={history} />
+      </div>
+    </React.Fragment>
+  );
+}
+
+function HistoryTable({ rows }) {
+  if (rows.length === 0) {
+    return <div style={{fontFamily: "'IBM Plex Mono', monospace", fontSize: "12.5px", color: "var(--muted)"}}>
+      Aucune donnée — vérifie que le backend NestJS tourne sur localhost:3000
+    </div>;
+  }
+  return (
+    <table>
+      <thead><tr><th>Heure</th><th>Light</th><th>Gauge</th><th>Score</th><th>Statut</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.id}>
+            <td>{new Date(r.createdAt).toLocaleTimeString()}</td>
+            <td>{r.lightColor || "—"}</td>
+            <td>{r.gaugeValue !== null ? Number(r.gaugeValue).toFixed(1) : "—"}</td>
+            <td>{Number(r.fusedScore).toFixed(1)}</td>
+            <td><span className={"status-pill badge-" + r.status}>{r.status}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function HistoryView({ fullHistory, onRefresh }) {
+  return (
+    <div className="history" style={{marginTop: 0}}>
+      <div className="history-title">
+        <span>Historique complet (MongoDB via NestJS)</span>
+        <button className="refresh-btn" onClick={onRefresh}>↻ Rafraîchir</button>
+      </div>
+      <HistoryTable rows={fullHistory} />
+    </div>
+  );
+}
+
+function AboutView() {
+  return (
+    <div className="about-card">
+      <h3>AI Industrial Vision System</h3>
+      <p>
+        Système de vision industrielle en périphérie (edge) développé dans le cadre
+        d'un stage technique chez TCodex. Le pipeline détecte l'état d'un voyant
+        lumineux (stack light), lit un cadran analogique (gauge), évalue la condition
+        visuelle, puis calcule un score de priorité fusionné publié en temps réel.
+      </p>
+      <p>
+        Stagiaire : Amira Khaled — ISIMG, Université de Gabès<br/>
+        Encadrant : M. Ghassen Khaled — TCodex, Ariana
+      </p>
+      <div className="tech-pills">
+        {["OpenCV", "YOLO", "FastAPI", "MQTT", "NestJS", "Prisma", "MongoDB", "React"].map(t => (
+          <span className="tech-pill" key={t}>{t}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [tab, setTab] = useState("live");
+  const [data, setData] = useState(null);
+  const [connected, setConnected] = useState(false);
+  const [backendConnected, setBackendConnected] = useState(false);
+  const [history, setHistory] = useState([]);
+  const [fullHistory, setFullHistory] = useState([]);
+  const now = useClock();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function pollStatus() {
+      try {
+        const res = await fetch(STATUS_API_URL, { cache: "no-store" });
+        const json = await res.json();
+        if (!cancelled) { setData(json); setConnected(true); }
+      } catch (e) { if (!cancelled) setConnected(false); }
+    }
+
+    async function pollHistory() {
+      try {
+        const res = await fetch(HISTORY_API_URL, { cache: "no-store" });
+        const json = await res.json();
+        if (!cancelled) { setHistory(json); setBackendConnected(true); }
+      } catch (e) { if (!cancelled) setBackendConnected(false); }
+    }
+
+    pollStatus(); pollHistory();
+    const id1 = setInterval(pollStatus, 1500);
+    const id2 = setInterval(pollHistory, 4000);
+    return () => { cancelled = true; clearInterval(id1); clearInterval(id2); };
+  }, []);
+
+  async function refreshFullHistory() {
+    try {
+      const res = await fetch(HISTORY_FULL_URL, { cache: "no-store" });
+      setFullHistory(await res.json());
+    } catch (e) {}
+  }
+
+  useEffect(() => { if (tab === "history") refreshFullHistory(); }, [tab]);
+
+  return (
+    <React.Fragment>
+      <nav className="topnav">
+        <div className="nav-left">
+          <div className="nav-logo">TC</div>
+          <div className="nav-title">TCodex Vision</div>
+          <div className="nav-tabs">
+            <button className={"nav-tab " + (tab === "live" ? "active" : "")} onClick={() => setTab("live")}>Vue directe</button>
+            <button className={"nav-tab " + (tab === "history" ? "active" : "")} onClick={() => setTab("history")}>Historique complet</button>
+            <button className={"nav-tab " + (tab === "about" ? "active" : "")} onClick={() => setTab("about")}>À propos</button>
+          </div>
+        </div>
+        <div className="nav-right">
+          <span className="clock">{now.toLocaleTimeString()}</span>
+          <span className="conn"><span className={"dot " + (connected ? "live" : "down")}></span>Vision API</span>
+          <span className="conn"><span className={"dot " + (backendConnected ? "live" : "down")}></span>Backend</span>
+        </div>
+      </nav>
+
+      <div className="shell">
+        {tab === "live" && (
+          <React.Fragment>
+            <div className="page-title">Poste de contrôle — état de la ligne</div>
+            <div className="page-sub">Mise à jour toutes les 1.5s</div>
+            <StatsRow data={data} history={history} apiConnected={connected} backendConnected={backendConnected} />
+            <LiveView data={data} connected={connected} history={history} />
+          </React.Fragment>
+        )}
+        {tab === "history" && (
+          <React.Fragment>
+            <div className="page-title">Historique complet</div>
+            <div className="page-sub">50 dernières lectures enregistrées dans MongoDB</div>
+            <HistoryView fullHistory={fullHistory} onRefresh={refreshFullHistory} />
+          </React.Fragment>
+        )}
+        {tab === "about" && (
+          <React.Fragment>
+            <div className="page-title">À propos du projet</div>
+            <div className="page-sub">Contexte, encadrement, stack technique</div>
+            <AboutView />
+          </React.Fragment>
+        )}
+      </div>
+
+      <footer className="site">
+        <span>© 2026 — Projet réalisé dans le cadre d'un stage technique chez <span className="brand">TCodex</span></span>
+        <span>Amira Khaled — ISIMG, Université de Gabès</span>
+      </footer>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
