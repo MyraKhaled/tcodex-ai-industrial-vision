@@ -1,24 +1,3 @@
-"""
-Main Application - Tcodex Internship Project
-AI Industrial Vision System - Live Camera Pipeline
-
-Loads both trained models (stack light + gauge), runs detection on every
-webcam frame, and displays the fused priority score live.
-
-Setup (run once in a terminal, inside src/):
-    pip install ultralytics opencv-python pyttsx3
-
-Usage (from inside src/):
-    python main.py
-
-Controls:
-    - Show the stack light (or a photo of one) to the camera: light score
-      updates every frame.
-    - Show a gauge image/photo to the camera: gauge score updates every
-      GAUGE_CHECK_INTERVAL frames (marked [LIVE] when freshly read).
-    - Press 'q' to quit.
-"""
-
 import cv2
 from ultralytics import YOLO
 
@@ -45,9 +24,7 @@ def main():
     print("Show the stack light OR a gauge image to the camera at any time.")
     print("Press 'q' to quit.\n")
 
-    # Persistent state: keeps the last known reading for whichever signal
-    # is not currently visible in the frame, so the fused score stays
-    # meaningful even when only one object is in view at a time.
+
     last_light_score = 0
     last_gauge_value = None
     last_gauge_score = 0
@@ -63,7 +40,6 @@ def main():
 
         frame_count += 1
 
-        # --- Stack light: checked every frame, smoothed via majority vote ---
         raw_color, light_results = detect_light_color(stacklight_model, frame, config.CONFIDENCE_THRESHOLD)
         previous_stable_color = light_stabilizer.stable_color
         color = light_stabilizer.update(raw_color)

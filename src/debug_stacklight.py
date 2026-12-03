@@ -1,13 +1,3 @@
-"""
-Diagnostic - Tcodex Internship Project
-Montre TOUTES les detections du modele stack light, meme avec une
-confiance tres faible, pour comprendre pourquoi rien ne se declenche
-dans main.py.
-
-Usage (depuis src/):
-    python debug_stacklight.py
-"""
-
 import cv2
 from ultralytics import YOLO
 

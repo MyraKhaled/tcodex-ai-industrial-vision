@@ -1,13 +1,3 @@
-"""
-Diagnostic - Tcodex Internship Project
-Teste le modele gauge en direct : affiche les points Center/Needle
-detectes, l'angle calcule, et la valeur convertie, pour verifier que la
-lecture du cadran fonctionne correctement.
-
-Usage (depuis src/):
-    python debug_gauge.py
-"""
-
 import cv2
 from ultralytics import YOLO
 

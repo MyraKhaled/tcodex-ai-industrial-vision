@@ -1,14 +1,3 @@
-"""
-Voice Alert - Tcodex Internship Project
-Makes the PC speak when the status becomes CRITICAL, with a cooldown so it
-doesn't repeat on every single frame.
-
-The speech itself runs in a background thread - pyttsx3's speak/runAndWait
-is BLOCKING, and calling it directly from the camera detection loop would
-freeze frame capture (and the live video stream) for the whole duration of
-the spoken sentence.
-"""
-
 import threading
 import time
 

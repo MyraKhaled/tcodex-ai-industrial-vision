@@ -1,13 +1,3 @@
-"""
-Diagnostic v2 - Tcodex Internship Project
-Montre EXACTEMENT ce que le code analyse : la boite detectee par YOLO
-(affichee separement, zoomee), et la couleur choisie par l'analyse de
-luminosite - pour comprendre pourquoi la detection reste instable.
-
-Usage (depuis src/):
-    python debug_stacklight_v2.py
-"""
-
 import cv2
 import numpy as np
 from ultralytics import YOLO

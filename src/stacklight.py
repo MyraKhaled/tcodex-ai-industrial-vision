@@ -1,21 +1,3 @@
-"""
-Stack Light Detection - Tcodex Internship Project
-Detects the stack light color from a camera frame and converts it to a
-severity score (0-100).
-
-The physical stack light has 3 fixed colored segments (red/yellow/green),
-but only one is actually lit at a time. The detection box from the model
-often covers the whole column (all 3 segments visible), which makes the
-model's raw class prediction unstable - it can "see" all 3 colors in the
-same box and flip between them frame to frame.
-
-To fix this, YOLO is used only to LOCATE the stack light box. The actual
-color is then determined by analyzing which pixels inside that box are
-truly bright/lit (a lit LED is much brighter than unlit plastic of the
-same color), using the same brightness + hue-voting approach used to
-clean up the training dataset.
-"""
-
 import cv2
 import numpy as np
 
@@ -54,23 +36,7 @@ def _brightest_color_in_crop(crop_bgr):
 
 
 def detect_light_color(model, frame, conf=0.25):
-    """Runs the stack light model to LOCATE candidate boxes, then picks
-    the one that is truly LIT (highest overall average brightness) and
-    determines its color via hue analysis.
 
-    Important: the model sometimes outputs multiple boxes at once (one
-    per colored segment, since the physical stack light has 3 fixed
-    segments but only one is actually lit). Picking the box with the
-    highest model CONFIDENCE is unreliable when two segments have very
-    close confidence scores (e.g. 0.80 vs 0.82), causing frame-to-frame
-    flicker. Picking the box with the highest overall MEAN brightness is
-    much more stable: a lit segment glows uniformly bright, while an
-    unlit segment only has occasional bright pixels from reflections.
-
-    Boxes covering an implausibly large share of the frame are ignored -
-    a handheld/mounted stack light is a small elongated object, so a box
-    spanning most of the image is almost always a false positive on the
-    background (e.g. a colored wall) rather than the real light."""
     results = model(frame, conf=conf, verbose=False)
 
     frame_area = frame.shape[0] * frame.shape[1]
@@ -86,7 +52,7 @@ def detect_light_color(model, frame, conf=0.25):
 
         box_area = max(0, x2 - x1) * max(0, y2 - y1)
         if box_area > max_box_area_ratio * frame_area or box_area == 0:
-            continue  # likely a false positive on the background, skip it
+            continue
 
         crop = frame[y1:y2, x1:x2]
         if crop.size == 0:
@@ -111,4 +77,4 @@ def light_color_to_score(color_name):
         'lightyellow': 50,
         'lightred': 100,
     }
-    return mapping.get(color_name, 0)  # default 0 (no detection = treated as normal)
+    return mapping.get(color_name, 0)

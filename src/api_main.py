@@ -1,19 +1,3 @@
-"""
-API Application - Tcodex Internship Project
-Runs the vision pipeline (stack light + gauge + fusion) in a background
-thread, and exposes the latest result through a small REST API.
-
-Setup (run once in a terminal, inside src/):
-    pip install fastapi uvicorn
-
-Usage (from inside src/):
-    uvicorn api_main:app --reload
-
-Then open in a browser:
-    http://127.0.0.1:8000/status   -> latest reading, as JSON
-    http://127.0.0.1:8000/docs     -> interactive API documentation (Swagger UI)
-"""
-
 import threading
 import time
 
@@ -32,7 +16,10 @@ from mqtt_publisher import publish_status
 from color_stabilizer import ColorStabilizer
 
 
-# --- Shared state, updated by the background thread, read by the API ---
+NO_DETECTION_RESET_FRAMES = 30
+GAUGE_RESET_CHECKS = max(1, NO_DETECTION_RESET_FRAMES // config.GAUGE_CHECK_INTERVAL)
+
+
 latest_state = {
     "machine_id": config.MACHINE_ID,
     "light_color": None,
@@ -45,14 +32,11 @@ latest_state = {
 }
 state_lock = threading.Lock()
 
-# --- Shared JPEG frame, updated by the background thread, streamed by /video_feed ---
 latest_jpeg_frame = None
 frame_lock = threading.Lock()
 
 
 def detection_loop():
-    """Runs continuously in the background: reads the camera, runs both
-    models, fuses the scores, and updates latest_state."""
     global latest_jpeg_frame
     print("Loading models...")
     stacklight_model = YOLO(config.STACKLIGHT_MODEL_PATH)
@@ -71,7 +55,12 @@ def detection_loop():
     last_light_score = 0
     last_gauge_value = None
     last_gauge_score = 0
-    light_stabilizer = ColorStabilizer(buffer_size=15, agreement_threshold=0.6)
+    gauge_misses = 0
+    light_stabilizer = ColorStabilizer(
+        buffer_size=15,
+        agreement_threshold=0.6,
+        none_reset_frames=NO_DETECTION_RESET_FRAMES,
+    )
     frame_count = 0
 
     while True:
@@ -85,11 +74,12 @@ def detection_loop():
         if frame_count % 30 == 0:
             print(f"[loop alive] frame {frame_count}, last_light_score={last_light_score}")
 
+        # --- Stack light: color goes back to None when nothing is seen for a while ---
         raw_color, _ = detect_light_color(stacklight_model, frame, config.CONFIDENCE_THRESHOLD)
         color = light_stabilizer.update(raw_color)
-        if color is not None:
-            last_light_score = light_color_to_score(color)
+        last_light_score = light_color_to_score(color)  # None -> 0
 
+        # --- Gauge: reading is forgotten after several checks without detection ---
         if frame_count % config.GAUGE_CHECK_INTERVAL == 0:
             center, needle, _ = detect_gauge_points(gauge_model, frame, config.CONFIDENCE_THRESHOLD, verbose=False)
             if center and needle:
@@ -100,6 +90,12 @@ def detection_loop():
                 last_gauge_score = gauge_value_to_score(
                     last_gauge_value, config.GAUGE_NORMAL_MIN, config.GAUGE_NORMAL_MAX, config.VALUE_MAX
                 )
+                gauge_misses = 0
+            else:
+                gauge_misses += 1
+                if gauge_misses >= GAUGE_RESET_CHECKS:
+                    last_gauge_value = None
+                    last_gauge_score = 0
 
         final_score = fuse_scores(last_light_score, last_gauge_score, config.WEIGHT_LIGHT, config.WEIGHT_GAUGE)
         status_label = score_to_status(final_score, last_light_score)
